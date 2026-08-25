@@ -36,3 +36,35 @@ Move demo storage to PostgreSQL/Supabase with: `users`, `children`, `development
 Production authentication, actual speech APIs, Supabase storage/sync, richer milestone configuration, parent/NGO/admin portals, and clinical validation remain out of scope for this milestone.
 
 # 30_balsathi
+# Balsathi web app
+
+# regular_deployment
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+## Docker
+
+Build and run the production image:
+
+```bash
+docker build -t balsathi-web:latest .
+docker run --rm -p 8080:80 balsathi-web:latest
+```
+
+Open `http://localhost:8080`.
+
+## Kubernetes
+
+Build and make the image available to your Kubernetes cluster, then apply the manifests:
+
+```bash
+kubectl apply -f k8s/
+kubectl port-forward service/balsathi-web 8080:80
+```
+
+For a remote cluster, update `image: balsathi-web:latest` in `k8s/deployment.yaml` to your container registry image first.

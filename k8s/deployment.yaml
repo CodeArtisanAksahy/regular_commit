@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: balsathi-web
+  labels:
+    app: balsathi-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: balsathi-web
+  template:
+    metadata:
+      labels:
+        app: balsathi-web
+    spec:
+      containers:
+        - name: balsathi-web
+          # Change this to your registry image before deploying.
+          image: balsathi-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
