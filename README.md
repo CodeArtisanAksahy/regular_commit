@@ -38,6 +38,8 @@ Production authentication, actual speech APIs, Supabase storage/sync, richer mil
 # 30_balsathi
 # Balsathi web app
 
+# regular_commit
+
 # regular_deployment
 
 ## Run locally
