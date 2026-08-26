@@ -68,3 +68,9 @@ kubectl port-forward service/balsathi-web 8080:80
 ```
 
 For a remote cluster, update `image: balsathi-web:latest` in `k8s/deployment.yaml` to your container registry image first.
+
+## Focus Board with CI/CD
+
+`task-tracker/` is a separate basic HTML, CSS, and JavaScript task tracker. Its GitHub Actions workflow builds on pull requests, then builds and publishes a container image to GitHub Container Registry whenever changes are merged to `main`.
+
+To enable Kubernetes deployment, add the repository secret `KUBE_CONFIG_DATA` (a base64-encoded kubeconfig) and repository variable `DEPLOY_TO_KUBERNETES=true`. The workflow then deploys `task-tracker/k8s.yaml` after publishing the image.

@@ -1,0 +1,51 @@
+name: Task Tracker CI/CD
+
+on:
+  pull_request:
+    paths: ["task-tracker/**", ".github/workflows/task-tracker-ci-cd.yml"]
+  push:
+    branches: [main]
+    paths: ["task-tracker/**", ".github/workflows/task-tracker-ci-cd.yml"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./task-tracker
+          push: ${{ github.event_name == 'push' }}
+          tags: ghcr.io/${{ github.repository_owner }}/focus-board:${{ github.sha }}
+      - id: image
+        run: echo "value=ghcr.io/${{ github.repository_owner }}/focus-board:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build-and-publish
+    if: github.event_name == 'push' && vars.DEPLOY_TO_KUBERNETES == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Configure cluster access
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "${{ secrets.KUBE_CONFIG_DATA }}" | base64 --decode > "$HOME/.kube/config"
+      - name: Deploy image
+        run: |
+          sed "s|IMAGE_PLACEHOLDER|${{ needs.build-and-publish.outputs.image }}|" task-tracker/k8s.yaml | kubectl apply -f -
+          kubectl rollout status deployment/focus-board --timeout=120s
